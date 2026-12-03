@@ -277,7 +277,7 @@ const rgDates=()=>RG.d?{f:addDays(todayIso(),-(RG.d-1)),t:todayIso()}:{f:RG.f,t:
 const saveRG=()=>{try{localStorage.setItem('tzpanel.range',JSON.stringify(RG))}catch(e){}};
 let NO_RANGE=false;
 const NAMES={install:'Kurulum',tut_done:'Eğitimi bitirdi',match1:'İlk maç',match5:'5+ maç',pack:'Paket açtı',signin:'Giriş yaptı',pvp:'Canlı düello yaptı',buy:'Satın alma yaptı'};
-const MODES={duel:'1v1 masa',table4:'4 kişilik masa',legend:'Efsane Masası',friendly:'Dostluk maçı',pvp:'Canlı düello',pvp_fr:'Canlı dostluk maçı'};
+const MODES={duel:'1v1 masa',table4:'4 kişilik masa',legend:'Efsane Masası',friendly:'Dostluk maçı',pvp:'Canlı düello',pvp_fr:'Canlı dostluk maçı',pvp4:"4'lü arkadaş masası"};
 const REASONS={ring:'Çukura düştü',hp:'Canı bitti',spin:'Dönüşü durdu',time:'Süre doldu',quit:'Pes etti'};
 const SPEND={pack:'Taso paketi',craft:'Üretimhane (geri üretme)',energy:'Enerji',sab:'Sabotaj paketi'};
 const PACKS=[['mkStart','Başlangıç Paketi'],['mkSmall','Küçük Paket'],['mkMid','Büyük Paket'],['mkBig','Mega Paket'],['mkXS','Kar Tanesi Paketi'],['mkXB','Yılbaşı Sandığı'],['mkXM','Yılbaşı Mega Paketi']],SRC={crystal:'Kristalle',iap:'Satın alma',gift:'Hediye'};
