@@ -939,12 +939,12 @@ function gate(m){root.innerHTML=HEAD('Tazzomania')+`
   q('#admGo').onclick=go;q('#admK').onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>{const i=q('#admK');i&&i.focus()},50)}
 function bindClose(){qa('#adm [data-close]').forEach(b=>b.onclick=()=>{root.hidden=true})}
 
-const TABS=[['find','🔎','Oyuncu bul'],['gift','🎁','Hediye'],['msg','💬','Mesaj / Uyarı'],['bulk','🌍','Ülkeye toplu'],['tro','🏆','Kupa'],['ban','⛔','Banla'],['bans','📋','Banlılar'],['log','🕘','Geçmiş']];
+const TABS=[['find','🔎','Oyuncu bul'],['gift','🎁','Hediye'],['msg','💬','Mesaj / Uyarı'],['bulk','🌍','Ülkeye toplu'],['tro','🏆','Kupa'],['ban','⛔','Banla'],['bans','📋','Banlılar'],['names','✏️','İsimler'],['log','🕘','Geçmiş']];
 function draw(){if(!AK)return gate();
   root.innerHTML=HEAD('Hediye · mesaj · uyarı · kupa · ban','<button class="go ghost sm" id="admOut">Çıkış</button>',`<div class="tabs">${TABS.map(([k,i,t])=>`<button data-t="${k}" aria-pressed="${TAB===k}"><i>${i}</i>${t}</button>`).join('')}</div>`)+`<div class="body" id="admB"></div>`;
   bindClose();q('#admOut').onclick=()=>{AK='';try{sessionStorage.removeItem('tzadm.key')}catch(e){}gate()};
   qa('#adm .tabs [data-t]').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;draw()});
-  (({find:vFind,gift:vGift,msg:vMsg,bulk:vBulk,tro:vTro,ban:vBan,bans:vBans,log:vLog})[TAB]||vFind)()}
+  (({find:vFind,gift:vGift,msg:vMsg,bulk:vBulk,tro:vTro,ban:vBan,bans:vBans,names:vNames,log:vLog})[TAB]||vFind)()}
 const nickField=(id,all)=>`<label for="${id}">Oyuncu adı (nick)</label><input id="${id}" type="text" placeholder="ör. Ege" value="${esc(NICK)}" autocomplete="off">${all?`<div class="note"><label style="display:inline;font-weight:500"><input type="checkbox" id="${id}All"> Herkese gönder</label> · ${all}</div>`:''}`;
 const nickVal=id=>{const all=q('#'+id+'All');if(all&&all.checked)return '*';const v=(q('#'+id).value||'').trim();NICK=v;return v};
 
@@ -1003,6 +1003,28 @@ function vTro(){q('#admB').innerHTML=`<div class="box"><h2>Kupa gönder</h2><p c
     q('#tGo').disabled=true;try{const j=await call('adm_trophy',{p_target:t,p_n:n,p_note:q('#tM').value.trim()||null});out(r,true,j.msg)}catch(e){out(r,false,/adm_trophy|admin fonksiyon/.test(e.message)?'Bu sekme için Supabase\'de supabase_v52_admin_ulke_gecmis.sql çalıştırılmalı.':e.message)}q('#tGo').disabled=false}}
 
 /* ---------- ban ---------- */
+/* ---------- isimler ---------- */
+const V55=m=>/adm_name|adm_rename|Could not find|does not exist/.test(m||'')?'Bu bölüm için Supabase\'de sql/tz_isimler.sql çalıştırılmalı.':m;
+function vNames(){q('#admB').innerHTML=`<div class="box"><h2>Oyuncunun ismini değiştir</h2><p class="sub">İsmi <b>OyuncuXXXX</b> olur, eski ismi bu oyuncu için kilitlenir ve oyuncuya uyarı gider. Oyuncu oyunda yeni bir isim seçebilir. Ban değildir.</p>
+  ${nickField('rN')}<label for="rM">Uyarı mesajı (isteğe bağlı)</label><textarea id="rM" maxlength="300" placeholder="Boş bırakırsan: Kullanıcı adın oyun kurallarına uymadığı için değiştirildi. Yeni bir isim seçebilirsin."></textarea>
+  <button class="go" id="rGo">✏️ İsmi değiştir</button><div id="rR"></div></div>
+ <div class="box"><h2>Yasaklı isimler</h2><p class="sub">Listedeki bir kelime isimde geçerse oyun o ismi kabul etmez (büyük/küçük harf, Türkçe harf, rakam ve sembol hileleri de yakalanır: ATATÜRK, Ata_Turk, 4t4turk). Eklediğinde şu an o ismi kullanan herkesin ismi otomatik değişir. Küfür filtresi ayrıca çalışmaya devam eder.</p>
+  <label for="nW">Kelime / isim</label><input id="nW" type="text" maxlength="40" placeholder="ör. Atatürk" autocomplete="off">
+  <div class="note"><label style="display:inline;font-weight:500"><input type="checkbox" id="nEx"> Sadece tam eşleşme</label> · kısa kelimeler için (ör. AKP yazınca "Akpınar" yasaklanmasın)</div>
+  <button class="go red" id="nGo">🚫 Yasakla</button><div id="nR"></div><div id="nL" style="margin-top:14px"><p class="muted">Yükleniyor…</p></div></div>`;
+ q('#rGo').onclick=async()=>{const r=q('#rR'),t=nickVal('rN');if(!t||t==='*')return out(r,false,'Oyuncu adını yaz');if(!confirm(t+' adlı oyuncunun ismi OyuncuXXXX yapılsın mı?'))return;
+  q('#rGo').disabled=true;try{const j=await call('adm_rename',{p_target:t,p_note:q('#rM').value.trim()||null});out(r,true,j.msg);q('#rM').value=''}catch(e){out(r,false,V55(e.message))}q('#rGo').disabled=false};
+ q('#nGo').onclick=async()=>{const r=q('#nR'),w=(q('#nW').value||'').trim(),ex=q('#nEx').checked;if(w.length<3)return out(r,false,'En az 3 harf yaz');
+  if(!confirm('"'+w+'" yasaklansın mı?'+(ex?' (sadece tam eşleşme)':' (isimde geçerse)')+'\n\nŞu an bu ismi kullananların ismi OyuncuXXXX olur.'))return;
+  q('#nGo').disabled=true;try{const j=await call('adm_name_add',{p_word:w,p_exact:ex});out(r,true,j.msg);q('#nW').value='';q('#nEx').checked=false;nList()}catch(e){out(r,false,V55(e.message))}q('#nGo').disabled=false};
+ nList()}
+async function nList(){const L=q('#nL');if(!L)return;
+ try{const j=await call('adm_names');const rows=j.rows||[];if(!q('#nL'))return;
+  L.innerHTML=rows.length?`<table><tr><th>İsim</th><th>Kural</th><th></th></tr>${rows.map(b=>`<tr><td><b>${esc(b.label)}</b></td><td class="muted">${b.exact?'tam eşleşme':'içinde geçerse'}</td><td><button class="go ghost sm" data-nd="${esc(b.word)}" data-nl="${esc(b.label)}">Kaldır</button></td></tr>`).join('')}</table>`:'<p class="muted">Liste boş.</p>';
+  qa('#nL [data-nd]').forEach(b=>b.onclick=async()=>{if(!confirm('"'+b.dataset.nl+'" yasaklı isimlerden çıkarılsın mı?'))return;b.disabled=true;
+   try{const j=await call('adm_name_del',{p_word:b.dataset.nd});out(q('#nR'),true,j.msg);nList()}catch(e){out(q('#nR'),false,V55(e.message));b.disabled=false}})}
+ catch(e){out(L,false,V55(e.message))}}
+
 function vBan(){q('#admB').innerHTML=`<div class="box"><h2>Oyuncuyu banla</h2><p class="sub">Oyuncunun oturumu kapanır, sıralamadan düşer ve oyun ekranında ban penceresi çıkar. Yazdığın neden ekranında görünür.</p>
    ${nickField('bN')}<label for="bR">Ban nedeni (oyuncu görür)</label><textarea id="bR" maxlength="200" placeholder="ör. Hile kullanımı tespit edildi."></textarea><div class="note">En fazla 200 karakter · Banı "Banlılar" sekmesinden kaldırabilirsin.</div>
    <button class="go red" id="bGo">Banla</button><div id="bRes"></div></div>`;
@@ -1053,7 +1075,7 @@ async function vBulk(){const B=q('#admB');
 /* ---------- geçmiş ---------- */
 const ACT={tro:['🏆','Kupa'],gift:['🎁','Hediye'],cgift:['🌍','Toplu hediye'],msg:['💬','Mesaj'],cmsg:['🌍','Toplu mesaj'],warn:['⚠️','Uyarı'],ban:['⛔','Ban'],unban:['✅','Ban kaldırıldı'],rename:['✏️','İsim değiştirildi'],nameadd:['🚫','İsim yasaklandı'],namedel:['↩️','İsim yasağı kaldırıldı']};
 let LGF='all',LGQ='',LGR=null;
-const LGT=[['all','Tümü'],['gift','Hediye'],['msg','Mesaj'],['ban','Ban']];
+const LGT=[['all','Tümü'],['gift','Hediye'],['msg','Mesaj'],['ban','Ban'],['name','İsim']];
 const lgk=a=>a==='cgift'||a==='tro'||a==='lvlup'?'gift':a==='cmsg'?'msg':a==='unban'?'ban':a==='rename'||a==='nameadd'||a==='namedel'?'name':a;
 function lgDraw(){const r=q('#lgR');if(!r||!LGR)return;const Q=LGQ.toLocaleLowerCase('tr-TR');
   const rows=LGR.filter(x=>(LGF==='all'||lgk(x.action)===LGF)&&(!Q||((x.target||'')+' '+(x.detail||'')).toLocaleLowerCase('tr-TR').includes(Q)));
