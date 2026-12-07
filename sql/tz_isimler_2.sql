@@ -482,7 +482,7 @@ insert into public.name_blocklist (word, label, exact, grp) values
 ('veado','Veado',true,'PT-BR · Palavrões'),
 ('arrombado','Arrombado',false,'PT-BR · Palavrões'),
 ('cuzo','Cuzão',false,'PT-BR · Palavrões'),
-('babaca','Babaca',false,'PT-BR · Palavrões'),
+('babaca','Babaca',true,'PT-BR · Palavrões'),
 ('otario','Otário',false,'PT-BR · Palavrões'),
 ('desgracado','Desgraçado',false,'PT-BR · Palavrões'),
 ('corno','Corno',true,'PT-BR · Palavrões'),
