@@ -283,7 +283,7 @@ header.dhdr .dst{font-size:clamp(12px,.9vw,15px)}
 .gmenu .gi .go{margin-left:auto;font:700 15px "Barlow Condensed",sans-serif;color:#ffd27a;flex:none;white-space:nowrap}
 .gmenu a.gi.oth:hover{filter:brightness(1.15)}
 .gmenu .gnote{margin:4px 6px 2px;font:600 13px "Barlow Condensed",sans-serif;color:#9aa6d8}
-</style>
+.ngrp{border:1px solid rgba(127,140,160,.25);border-radius:10px;margin:6px 0;padding:8px 12px}.ngrp summary{cursor:pointer}.nchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.nchip{display:inline-flex;align-items:center;gap:4px;background:rgba(127,140,160,.14);border-radius:999px;padding:3px 4px 3px 10px;font-size:13px}.nchip i{opacity:.6;font-style:normal;font-weight:700}.nchip button{border:0;background:transparent;color:inherit;opacity:.55;cursor:pointer;font-size:15px;line-height:1;padding:2px 6px;border-radius:999px}.nchip button:hover{opacity:1;background:rgba(255,80,80,.2)}</style>
 </head>
 <body>
 <div id="tip"></div>
@@ -1009,21 +1009,28 @@ function vNames(){q('#admB').innerHTML=`<div class="box"><h2>Oyuncunun ismini de
   ${nickField('rN')}<label for="rM">Uyarı mesajı (isteğe bağlı)</label><textarea id="rM" maxlength="300" placeholder="Boş bırakırsan: Kullanıcı adın oyun kurallarına uymadığı için değiştirildi. Yeni bir isim seçebilirsin."></textarea>
   <button class="go" id="rGo">✏️ İsmi değiştir</button><div id="rR"></div></div>
  <div class="box"><h2>Yasaklı isimler</h2><p class="sub">Listedeki bir kelime isimde geçerse oyun o ismi kabul etmez (büyük/küçük harf, Türkçe harf, rakam ve sembol hileleri de yakalanır: ATATÜRK, Ata_Turk, 4t4turk). Eklediğinde şu an o ismi kullanan herkesin ismi otomatik değişir. Küfür filtresi ayrıca çalışmaya devam eder.</p>
-  <label for="nW">Kelime / isim</label><input id="nW" type="text" maxlength="40" placeholder="ör. Atatürk" autocomplete="off">
+  <label for="nW">Kelime / isim</label><input id="nW" type="text" maxlength="40" placeholder="ör. Atatürk, Trump, 死ね" autocomplete="off">
   <div class="note"><label style="display:inline;font-weight:500"><input type="checkbox" id="nEx"> Sadece tam eşleşme</label> · kısa kelimeler için (ör. AKP yazınca "Akpınar" yasaklanmasın)</div>
   <button class="go red" id="nGo">🚫 Yasakla</button><div id="nR"></div><div id="nL" style="margin-top:14px"><p class="muted">Yükleniyor…</p></div></div>`;
  q('#rGo').onclick=async()=>{const r=q('#rR'),t=nickVal('rN');if(!t||t==='*')return out(r,false,'Oyuncu adını yaz');if(!confirm(t+' adlı oyuncunun ismi OyuncuXXXX yapılsın mı?'))return;
   q('#rGo').disabled=true;try{const j=await call('adm_rename',{p_target:t,p_note:q('#rM').value.trim()||null});out(r,true,j.msg);q('#rM').value=''}catch(e){out(r,false,V55(e.message))}q('#rGo').disabled=false};
- q('#nGo').onclick=async()=>{const r=q('#nR'),w=(q('#nW').value||'').trim(),ex=q('#nEx').checked;if(w.length<3)return out(r,false,'En az 3 harf yaz');
+ q('#nGo').onclick=async()=>{const r=q('#nR'),w=(q('#nW').value||'').trim(),ex=q('#nEx').checked;const lat=/[a-zA-ZçğıöşüÇĞİÖŞÜ]/.test(w);if(lat&&w.replace(/[^a-zA-ZçğıöşüÇĞİÖŞÜ]/g,'').length<(ex?2:3))return out(r,false,ex?'En az 2 harf yaz':'En az 3 harf yaz (2 harf için "Sadece tam eşleşme"yi seç)');if(!w)return out(r,false,'Kelime yaz');
   if(!confirm('"'+w+'" yasaklansın mı?'+(ex?' (sadece tam eşleşme)':' (isimde geçerse)')+'\n\nŞu an bu ismi kullananların ismi OyuncuXXXX olur.'))return;
   q('#nGo').disabled=true;try{const j=await call('adm_name_add',{p_word:w,p_exact:ex});out(r,true,j.msg);q('#nW').value='';q('#nEx').checked=false;nList()}catch(e){out(r,false,V55(e.message))}q('#nGo').disabled=false};
  nList()}
+let NROWS=[],NQ='';
 async function nList(){const L=q('#nL');if(!L)return;
- try{const j=await call('adm_names');const rows=j.rows||[];if(!q('#nL'))return;
-  L.innerHTML=rows.length?`<table><tr><th>İsim</th><th>Kural</th><th></th></tr>${rows.map(b=>`<tr><td><b>${esc(b.label)}</b></td><td class="muted">${b.exact?'tam eşleşme':'içinde geçerse'}</td><td><button class="go ghost sm" data-nd="${esc(b.word)}" data-nl="${esc(b.label)}">Kaldır</button></td></tr>`).join('')}</table>`:'<p class="muted">Liste boş.</p>';
-  qa('#nL [data-nd]').forEach(b=>b.onclick=async()=>{if(!confirm('"'+b.dataset.nl+'" yasaklı isimlerden çıkarılsın mı?'))return;b.disabled=true;
-   try{const j=await call('adm_name_del',{p_word:b.dataset.nd});out(q('#nR'),true,j.msg);nList()}catch(e){out(q('#nR'),false,V55(e.message));b.disabled=false}})}
- catch(e){out(L,false,V55(e.message))}}
+ try{const j=await call('adm_names');NROWS=j.rows||[];nDraw()}catch(e){out(L,false,V55(e.message))}}
+function nDraw(){const L=q('#nL');if(!L)return;const Q=NQ.toLocaleLowerCase('tr-TR');
+ const rows=NROWS.filter(b=>!Q||(b.label+' '+b.word+' '+(b.grp||'')).toLocaleLowerCase('tr-TR').includes(Q));
+ const G={};rows.forEach(b=>{(G[b.grp||'Panelden eklenen']=G[b.grp||'Panelden eklenen']||[]).push(b)});
+ const keys=Object.keys(G).sort((a,b)=>a==='Panelden eklenen'?-1:b==='Panelden eklenen'?1:a.localeCompare(b,'tr'));
+ L.innerHTML=`<input id="nQ" type="search" placeholder="Listede ara (${NROWS.length} kelime)…" value="${esc(NQ)}" autocomplete="off" style="margin-bottom:10px">`+
+  (keys.length?keys.map(k=>`<details class="ngrp"${Q?' open':''}><summary><b><bdi>${esc(k)}</bdi></b> <span class="muted">· ${G[k].length}</span></summary><div class="nchips">${G[k].map(b=>`<span class="nchip" dir="auto" title="${b.exact?'Sadece tam eşleşme':'İsmin içinde geçerse'}">${esc(b.label)}${b.exact?' <i>=</i>':''}<button data-nd="${esc(b.word)}" data-nl="${esc(b.label)}" aria-label="Kaldır">×</button></span>`).join('')}</div></details>`).join(''):'<p class="muted">Sonuç yok.</p>')+
+  `<p class="muted" style="margin-top:8px;font-size:12px"><i>=</i> işaretli olanlar sadece tam eşleşmede yasak (ör. "Mal" yasak, "Malik" serbest). Küfür filtresi bu listeden ayrı olarak her zaman çalışır.</p>`;
+ const qi=q('#nQ');qi.oninput=()=>{NQ=qi.value;const pos=qi.selectionStart;nDraw();const n=q('#nQ');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}};
+ qa('#nL [data-nd]').forEach(b=>b.onclick=async()=>{if(!confirm('"'+b.dataset.nl+'" yasaklı isimlerden çıkarılsın mı?'))return;b.disabled=true;
+  try{const j=await call('adm_name_del',{p_word:b.dataset.nd});out(q('#nR'),true,j.msg);nList()}catch(e){out(q('#nR'),false,V55(e.message));b.disabled=false}})}
 
 function vBan(){q('#admB').innerHTML=`<div class="box"><h2>Oyuncuyu banla</h2><p class="sub">Oyuncunun oturumu kapanır, sıralamadan düşer ve oyun ekranında ban penceresi çıkar. Yazdığın neden ekranında görünür.</p>
    ${nickField('bN')}<label for="bR">Ban nedeni (oyuncu görür)</label><textarea id="bR" maxlength="200" placeholder="ör. Hile kullanımı tespit edildi."></textarea><div class="note">En fazla 200 karakter · Banı "Banlılar" sekmesinden kaldırabilirsin.</div>

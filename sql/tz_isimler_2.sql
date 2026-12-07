@@ -6,11 +6,12 @@ alter table public.name_blocklist add column if not exists grp text not null def
 create or replace function public._reserved_name(p_name text) returns boolean
 language plpgsql stable security definer set search_path to 'public' as $$
 declare raw text := lower(coalesce(p_name, '')); l text := public._norm_letters(p_name); sq text := regexp_replace(public._norm_letters(p_name), '(.)\1+', '\1', 'g');
+  l2 text := public._norm_letters(regexp_replace(btrim(coalesce(p_name, '')), '[\s._\-]*[0-9]+$', ''));
 begin
   if btrim(raw) = '' then return false; end if;
   return exists (select 1 from public.name_blocklist b where
     (b.word ~ '^[a-z]+$' and l <> '' and (
-      (b.exact and (l = b.word or sq = regexp_replace(b.word, '(.)\1+', '\1', 'g'))) or
+      (b.exact and (l = b.word or l2 = b.word or sq = regexp_replace(b.word, '(.)\1+', '\1', 'g') or regexp_replace(l2, '(.)\1+', '\1', 'g') = regexp_replace(b.word, '(.)\1+', '\1', 'g'))) or
       (not b.exact and (position(b.word in l) > 0 or position(regexp_replace(b.word, '(.)\1+', '\1', 'g') in sq) > 0))))
     or (b.word !~ '^[a-z]+$' and position(b.word in raw) > 0));
 end $$;
