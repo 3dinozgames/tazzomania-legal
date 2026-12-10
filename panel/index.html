@@ -284,7 +284,14 @@ header.dhdr .dst{font-size:clamp(12px,.9vw,15px)}
 .gmenu .gi .go{margin-left:auto;font:700 15px "Barlow Condensed",sans-serif;color:#ffd27a;flex:none;white-space:nowrap}
 .gmenu a.gi.oth:hover{filter:brightness(1.15)}
 .gmenu .gnote{margin:4px 6px 2px;font:600 13px "Barlow Condensed",sans-serif;color:#9aa6d8}
-.ngrp{border:1px solid rgba(127,140,160,.25);border-radius:10px;margin:6px 0;padding:8px 12px}.ngrp summary{cursor:pointer}.nchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.nchip{display:inline-flex;align-items:center;gap:4px;background:rgba(127,140,160,.14);border-radius:999px;padding:3px 4px 3px 10px;font-size:13px}.nchip i{opacity:.6;font-style:normal;font-weight:700}.nchip button{border:0;background:transparent;color:inherit;opacity:.55;cursor:pointer;font-size:15px;line-height:1;padding:2px 6px;border-radius:999px}.nchip button:hover{opacity:1;background:rgba(255,80,80,.2)}</style>
+.ngrp{border:1px solid rgba(127,140,160,.25);border-radius:10px;margin:6px 0;padding:8px 12px}.ngrp summary{cursor:pointer}.nchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.nchip{display:inline-flex;align-items:center;gap:4px;background:rgba(127,140,160,.14);border-radius:999px;padding:3px 4px 3px 10px;font-size:13px}.nchip i{opacity:.6;font-style:normal;font-weight:700}.nchip button{border:0;background:transparent;color:inherit;opacity:.55;cursor:pointer;font-size:15px;line-height:1;padding:2px 6px;border-radius:999px}.nchip button:hover{opacity:1;background:rgba(255,80,80,.2)}#rgfun .fr{display:grid;grid-template-columns:minmax(150px,240px) 1fr minmax(170px,auto);gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+#rgfun .fr.dim{opacity:.45;grid-template-columns:minmax(150px,240px) 1fr}
+#rgfun .fl{font-weight:700}
+#rgfun .fb{height:14px;background:rgba(255,255,255,.07);border-radius:8px;overflow:hidden}
+#rgfun .fb i{display:block;height:100%;background:linear-gradient(90deg,#5fb2ff,#b8ff8a);border-radius:8px}
+#rgfun .fn b{font-size:1.05em}#rgfun .fn em{color:#b8ff8a;font-style:normal;margin-left:4px}#rgfun .fn i{opacity:.7;font-style:normal;font-size:.9em}
+@media(max-width:700px){#rgfun .fr{grid-template-columns:1fr;gap:3px}}
+</style>
 </head>
 <body>
 <div id="tip"></div>
@@ -368,7 +375,7 @@ function render(j){const t=j.totals||{},daily=j.daily||[],days=daily.map(d=>d.da
       <div class="tile"><button class="hq" data-h="sig" title="Nasıl hesaplanıyor?">?</button><span>Giriş yapan</span><b>${K.sig!=null?fmt(K.sig):'–'}</b><em>${K.sig!=null&&K.act?pct(K.sig,K.act)+'% aktiflerin':'dönemde oynayan'}</em></div>
       <div class="tile"><button class="hq" data-h="dgst" title="Nasıl hesaplanıyor?">?</button><span>Misafir oyuncu</span><b>${t.installs!=null&&t.signed!=null?fmt(Math.max(0,t.installs-t.signed)):'–'}</b><em>${K.sig!=null&&K.act!=null?'dönemde oynayan: '+fmt(Math.max(0,K.act-K.sig)):'giriş yapmamış cihaz'}</em></div>
     </section>
-    <div class="revs" id="rgrev" hidden style="margin:0 0 10px"></div><div class="card buys" id="rgbuy" hidden></div><div class="revs plats" id="rgplat" hidden style="margin:0 0 14px"></div>
+    <div class="revs" id="rgrev" hidden style="margin:0 0 10px"></div><div class="card buys" id="rgbuy" hidden></div><div class="revs plats" id="rgplat" hidden style="margin:0 0 14px"></div><div class="card fun" id="rgfun" hidden style="margin:0 0 14px"></div>
     <section class="grid">
       <div class="card"><h2>Günlük oyuncu ve kurulum</h2><p class="sub">${PL} · aktif cihaz (DAU) ve yeni kurulum</p><div id="c1"></div></div>
       <div class="card"><h2>Günlük maç ve oturum</h2><p class="sub">${PL} · oynanan maç ve oyunu açma</p><div id="c2"></div></div>
@@ -607,7 +614,19 @@ async function loadLive(){if(!KEY)return gate();if(MODE!=='tv'||LL_BUSY)return;L
 async function loadPlatR(){const el=$('#rgplat');if(!el)return;try{const {f,t}=rgDates();const P=await rpc('analytics_platforms',{p_key:KEY,p_from:f,p_to:t});
   if(!$('#rgplat'))return;el.innerHTML=`<span class="rh">📱 Platform</span>${PFLINE(P.installs,'Dönemde kurulum')}${PFLINE(P.active,'Dönemde oynayan')}${PFLINE(P.total,'Tüm zamanlar',1)}`;el.hidden=false}
   catch(e){el.hidden=true}}
-{const R0=render;render=function(j){const r=R0.apply(this,arguments);try{loadPlatR()}catch(e){}try{loadRev(true)}catch(e){}return r}}
+
+/* v23: oyuncu hunisi — dönemde ilk kez açan cihazlar hangi adıma kadar geldi (analytics_funnel) */
+async function loadFunR(){const el=$('#rgfun');if(!el)return;try{const {f,t}=rgDates();const F=await rpc('analytics_funnel',{p_key:KEY,p_from:f,p_to:t});if(!$('#rgfun'))return;
+  const I=F.installs||0, nv=F.newver||0;
+  const S=[['installs','Yeni oyuncu (ilk açılış)',I,0],['tut_start','Öğreticiye başladı',F.tut_start,1],['throw1','İlk atışı yaptı',F.throw1,1],['tut_done','Öğreticiyi bitirdi',F.tut_done,0],['m1','1. maçını oynadı',F.m1,0],['m2','2. maçını oynadı',F.m2,0],['m3','3. maçını oynadı',F.m3,0],['wall','Enerjisi bitti',F.wall,0],['gift','İlk gün +3 enerji aldı',F.gift,1],['after_wall','Enerji bittikten sonra devam etti',F.after_wall,0],['paid_after_wall','Enerji bittikten sonra satın aldı',F.paid_after_wall,0],['paid','Satın alma yaptı',F.paid,0]];
+  let prev=null;const rows=S.map(([k,l,n,onlyNew],ix)=>{n=n||0;if(onlyNew&&!nv)return `<div class="fr dim"><span class="fl">${l}</span><span class="fn">1.0.8 ile ölçülecek</span></div>`;
+    const base=onlyNew?nv:I;const w=base?Math.max(1.5,100*n/base):0;const step=(k==='wall'||k==='gift'||k==='after_wall'||k==='paid_after_wall'||k==='paid')?null:(prev!=null&&prev>0&&n<=prev?Math.round(100*n/prev):null);
+    const rel=k==='after_wall'||k==='paid_after_wall'?(F.wall?` <i>· enerjisi bitenlerin %${Math.round(100*n/F.wall)}</i>`:''):'';
+    if(!onlyNew&&step!==null||k==='installs')prev=n;
+    return `<div class="fr"><span class="fl">${l}</span><span class="fb"><i style="width:${w.toFixed(1)}%"></i></span><span class="fn"><b>${fmt(n)}</b> <em>%${base?Math.round(100*n/base):0}</em>${step!=null&&k!=='installs'?` <i>· önceki adımın %${step}</i>`:''}${rel}</span></div>`}).join('');
+  el.innerHTML=`<h2>🧭 Oyuncu hunisi</h2><p class="sub">Bu dönemde oyunu ilk kez açan ${fmt(I)} cihaz hangi adıma kadar geldi. Yüzdeler yeni oyunculara göre.${nv?` İlk atış ve öğretici başlangıcı yalnızca 1.0.8 ve sonrasında ölçülür (${fmt(nv)} cihaz).`:''}</p>${rows}`;el.hidden=false}
+  catch(e){el.hidden=true}}
+{const R0=render;render=function(j){const r=R0.apply(this,arguments);try{loadPlatR()}catch(e){}try{loadFunR()}catch(e){}try{loadRev(true)}catch(e){}return r}}
 const PKID=p=>String(p||'').split(':')[0];const PKN={crystals1000:'1.000 kristal',crystals3000:'3.000 kristal',crystals6500:'6.500 kristal',crystals14000:'14.000 kristal',energy5:'5 enerji',energy20:'20 enerji',energy50:'50 enerji',energyWeek:'7 gün sınırsız enerji',energyDay:'24 saat sınırsız enerji',starterPack:'Başlangıç Paketi',starterPackSale:'Başlangıç Paketi (ilk hafta)',proPack:'Usta Paketi',packSmall:'Küçük Paket',packBig:'Büyük Paket',packMega:'Mega Paket',sabotage5:'5 sabotaj',sabotage10:'10 sabotaj',sabotage15:'15 sabotaj',xmasSnow:'Kar Tanesi Paketi',xmasChest:'Yılbaşı Sandığı',xmasMega:'Yılbaşı Mega Paketi'};
 const BUYAMT=x=>(x.loc!=null&&x.loc!==''&&isNaN(Number(x.loc)))?String(x.loc):x.loc!=null&&x.loc!==''?Number(x.loc).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+(x.cur==='TRY'?'₺':(x.cur||'')):'$'+Number(x.usd||0).toFixed(2);
 const BUYT=at=>{const d=new Date(at),n=new Date(),hm=d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===n.toDateString()?hm:d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'})+' '+hm};
