@@ -1,0 +1,29 @@
+{
+ "tr": {
+  "whatsnew": "Tazzomania 1.0.7'de neler yeni:\n\n• Market yenilendi: en üstte paketlerin sırayla geçtiği yeni vitrin.\n• Yılbaşı Mağazası artık ışıklı bir Noel pazarı standı.\n• Taso paketleri daha sade ve okunaklı.\n• Sabotaj artık rakibin sonraki vuruşunu etkiliyor.\n• Günün Teklifi kaldırıldı.\n• Ana sayfada büyük sayılar kısaltılarak gösteriliyor (ör. 12,3K).\n• Hata düzeltmeleri ve iyileştirmeler."
+ },
+ "en-US": {
+  "whatsnew": "What's new in Tazzomania 1.0.7:\n\n• Redesigned Market: a new showcase at the top that rotates through the packs.\n• The Holiday Shop is now a glowing Christmas market stall.\n• Cleaner, easier-to-read tazo packs.\n• Sabotage now affects your rival's next throw.\n• The Daily Deal has been removed.\n• Big numbers on the home screen are now shortened (e.g. 12.3K).\n• Bug fixes and improvements."
+ },
+ "de-DE": {
+  "whatsnew": "Neu in Tazzomania 1.0.7:\n\n• Neuer Markt: oben eine Vitrine, in der die Packs nacheinander erscheinen.\n• Der Feiertags-Shop ist jetzt ein leuchtender Weihnachtsmarktstand.\n• Übersichtlichere Tazo-Packs.\n• Eine Sabotage wirkt jetzt auf den nächsten Wurf deines Gegners.\n• Das Tagesangebot wurde entfernt.\n• Große Zahlen auf dem Startbildschirm werden gekürzt (z. B. 12,3K).\n• Fehlerbehebungen und Verbesserungen."
+ },
+ "fr-FR": {
+  "whatsnew": "Nouveautés de Tazzomania 1.0.7 :\n\n• Marché repensé : une nouvelle vitrine en haut fait défiler les packs.\n• La boutique des fêtes devient un stand de marché de Noël illuminé.\n• Des packs de tazos plus clairs.\n• Un sabotage touche désormais le prochain lancer de ton rival.\n• L’Offre du jour a été retirée.\n• Les grands nombres de l’accueil sont abrégés (ex. 12,3K).\n• Corrections de bugs et améliorations."
+ },
+ "it": {
+  "whatsnew": "Novità di Tazzomania 1.0.7:\n\n• Mercato rinnovato: in alto una nuova vetrina che mostra i pacchetti uno dopo l’altro.\n• Il negozio delle feste è ora una bancarella illuminata del mercatino di Natale.\n• Pacchetti di tazos più chiari.\n• Il sabotaggio ora colpisce il prossimo tiro del rivale.\n• L’Offerta del giorno è stata rimossa.\n• I numeri grandi nella schermata principale sono abbreviati (es. 12,3K).\n• Correzioni di bug e miglioramenti."
+ },
+ "es-ES": {
+  "whatsnew": "Novedades de Tazzomania 1.0.7:\n\n• Mercado renovado: un nuevo escaparate arriba que va mostrando los sobres.\n• La tienda navideña ahora es un puesto iluminado de mercadillo de Navidad.\n• Sobres de tazos más claros.\n• El sabotaje ahora afecta al próximo tiro de tu rival.\n• Se ha eliminado la Oferta del día.\n• Los números grandes de la pantalla principal se abrevian (p. ej. 12,3K).\n• Corrección de errores y mejoras."
+ },
+ "ja": {
+  "whatsnew": "Tazzomania 1.0.7の新機能：\n\n• マーケットを刷新：上部にパックが順番に表示される新しいショーケース。\n• ホリデーショップがライトが輝くクリスマスマーケットの屋台に。\n• タソパックの表示をより見やすく。\n• 妨害は相手の次の1投に効くようになりました。\n• 本日のおすすめを終了しました。\n• ホーム画面の大きな数字を短く表示（例：12.3K）。\n• 不具合の修正と改善。"
+ },
+ "pt-BR": {
+  "whatsnew": "Novidades do Tazzomania 1.0.7:\n\n• Mercado renovado: uma nova vitrine no topo que mostra os pacotes um após o outro.\n• A loja de fim de ano agora é uma barraca iluminada de mercado de Natal.\n• Pacotes de tazos mais claros.\n• A sabotagem agora afeta a próxima jogada do rival.\n• A Oferta do Dia foi removida.\n• Números grandes na tela inicial aparecem abreviados (ex. 12,3K).\n• Correções de bugs e melhorias."
+ },
+ "es-MX": {
+  "whatsnew": "Novedades de Tazzomania 1.0.7:\n\n• Mercado renovado: un nuevo escaparate arriba que va mostrando los sobres.\n• La tienda navideña ahora es un puesto iluminado de mercado navideño.\n• Sobres de tazos más claros.\n• El sabotaje ahora afecta al próximo tiro de tu rival.\n• Se ha eliminado la Oferta del día.\n• Los números grandes de la pantalla principal se abrevian (p. ej. 12,3K).\n• Corrección de errores y mejoras."
+ }
+}
