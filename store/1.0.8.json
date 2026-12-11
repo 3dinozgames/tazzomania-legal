@@ -1,0 +1,29 @@
+{
+  "tr": {
+    "whatsnew": "Tazzomania 1.0.8'de neler yeni:\n\n• Daha adil düellolar: rakiplerin masaya seninkine yakın güçte taso koyuyor.\n• Kullanıcı adları artık benzersiz; ismini Ayarlar'dan 30 günde bir değiştirebilirsin.\n• İlk gününde enerjin biterse 3 enerji hediye!\n• Sınırsız enerjiyle maça girilememe sorunu düzeltildi.\n• Hesapla giriş yaparken ilerlemen ve satın aldıkların korunuyor.\n• Tek seferlik paketler satın alındıktan sonra markette \"Satın alındı\" olarak görünüyor.\n• Hata düzeltmeleri ve iyileştirmeler."
+  },
+  "en-US": {
+    "whatsnew": "What's new in Tazzomania 1.0.8:\n\n• Fairer duels: opponents bet tasos close to yours in power.\n• Player names are now unique, and you can change yours in Settings every 30 days.\n• Run out of energy on your first day? Get 3 energy as a gift!\n• Fixed matches not starting with unlimited energy.\n• Your progress and purchases are kept when you sign in.\n• One-time packs stay in the store marked \"Purchased\".\n• Bug fixes and improvements."
+  },
+  "de-DE": {
+    "whatsnew": "Neu in Tazzomania 1.0.8:\n\n• Fairere Duelle: Gegner setzen Tasos mit ähnlicher Stärke.\n• Spielernamen sind jetzt einzigartig; ändere deinen alle 30 Tage in den Einstellungen.\n• Energie am ersten Tag leer? 3 Energie geschenkt!\n• Behoben: Matches starteten nicht mit unbegrenzter Energie.\n• Fortschritt und Käufe bleiben bei der Anmeldung erhalten.\n• Einmalige Pakete bleiben als \"Gekauft\" im Shop.\n• Fehlerbehebungen und Verbesserungen."
+  },
+  "fr-FR": {
+    "whatsnew": "Nouveautés de Tazzomania 1.0.8 :\n\n• Duels plus équitables : tes adversaires misent des tasos de force proche.\n• Les noms de joueur sont uniques ; change le tien dans les Réglages tous les 30 jours.\n• Plus d'énergie le premier jour ? 3 énergies offertes !\n• Correction : les matchs ne démarraient pas avec l'énergie illimitée.\n• Ta progression et tes achats sont conservés à la connexion.\n• Les packs uniques restent dans la boutique avec la mention \"Acheté\".\n• Corrections de bugs et améliorations."
+  },
+  "it": {
+    "whatsnew": "Novità di Tazzomania 1.0.8:\n\n• Duelli più equi: gli avversari puntano taso di forza simile alla tua.\n• I nomi giocatore ora sono unici; cambia il tuo nelle Impostazioni ogni 30 giorni.\n• Energia finita il primo giorno? 3 energie in regalo!\n• Risolto: le partite non partivano con l'energia illimitata.\n• Progressi e acquisti restano quando accedi al tuo account.\n• I pacchetti unici restano nel negozio come \"Acquistato\".\n• Correzioni di bug e miglioramenti."
+  },
+  "es-ES": {
+    "whatsnew": "Novedades de Tazzomania 1.0.8:\n\n• Duelos más justos: tus rivales apuestan tazos de fuerza parecida.\n• Los nombres de jugador son únicos; cambia el tuyo en Ajustes cada 30 días.\n• ¿Sin energía el primer día? ¡3 de energía de regalo!\n• Corregido: las partidas no empezaban con energía ilimitada.\n• Tu progreso y tus compras se conservan al iniciar sesión.\n• Los packs únicos siguen en la tienda como \"Comprado\".\n• Corrección de errores y mejoras."
+  },
+  "ja": {
+    "whatsnew": "Tazzomania 1.0.8の新機能：\n\n• より公平な対戦：相手もあなたに近い強さのタソを賭けます。\n• プレイヤー名が重複しなくなり、設定から30日に1回変更できます。\n• 初日にエネルギーがなくなったら3エネルギーをプレゼント！\n• エネルギー無制限中に対戦を開始できない不具合を修正。\n• サインインしても進行状況と購入品が保持されます。\n• 1回限りのパックは購入後も「購入済み」と表示されます。\n• 不具合の修正と改善。"
+  },
+  "pt-BR": {
+    "whatsnew": "Novidades do Tazzomania 1.0.8:\n\n• Duelos mais justos: adversários apostam tazos de força parecida.\n• Os nomes de jogador são únicos; altere o seu nas Configurações a cada 30 dias.\n• Ficou sem energia no primeiro dia? Ganhe 3 de energia!\n• Corrigido: partidas não começavam com energia ilimitada.\n• Seu progresso e suas compras ficam salvos ao entrar na conta.\n• Pacotes únicos continuam na loja como \"Comprado\".\n• Correções de bugs e melhorias."
+  },
+  "es-MX": {
+    "whatsnew": "Novedades de Tazzomania 1.0.8:\n\n• Duelos más justos: tus rivales apuestan tazos de fuerza parecida.\n• Los nombres de jugador son únicos; cambia el tuyo en Ajustes cada 30 días.\n• ¿Sin energía el primer día? ¡3 de energía de regalo!\n• Corregido: las partidas no empezaban con energía ilimitada.\n• Tu progreso y tus compras se conservan al iniciar sesión.\n• Los packs únicos siguen en la tienda como \"Comprado\".\n• Corrección de errores y mejoras."
+  }
+}
