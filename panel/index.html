@@ -302,6 +302,12 @@ const SB_URL='https://mwmdytycgtukxzfleoap.supabase.co',SB_KEY='sb_publishable_r
 const $=s=>document.querySelector(s),fmt=n=>(n==null?'–':Number(n).toLocaleString('tr-TR')),pct=(a,b)=>b?Math.round(1000*a/b)/10:null;
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 let KEY='';try{KEY=localStorage.getItem('tzpanel.key')||''}catch(e){}
+/* Tüm oyun panelleri aynı şifreyi kullanıyor: bu panelin şifresi kayıtlı değilse diğer panellerin kayıtlı şifresi kullanılır.
+   Başka adresteki bir panelden (ör. Dead End Garage) geçerken şifre adresin # kısmıyla gelir (sunucuya gönderilmez) ve hemen adresten silinir. */
+{let h='';try{const m=/[#&]pk=([^&]+)/.exec(location.hash);if(m){h=decodeURIComponent(m[1]);history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
+ if(h)KEY=h;
+ if(!KEY)for(const n of ['sgpanel.key','tzpanel.key','kcpanel.key','degpanel.key','allp.deg.key']){try{const v=localStorage.getItem(n);if(v){KEY=v;break}}catch(e){}}
+ if(KEY)try{localStorage.setItem('tzpanel.key',KEY)}catch(e){}}
 /* dönem: hazır (son N gün, her gün kayar) ya da başlangıç–bitiş tarihi */
 const iso=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const todayIso=()=>iso(new Date()),addDays=(s,n)=>{const x=new Date(s+'T12:00:00');x.setDate(x.getDate()+n);return iso(x)};
@@ -464,8 +470,8 @@ function gswToggle(ev){ev.stopPropagation();const b=ev.currentTarget;if(ev.targe
     `<div class="gnote">Aynı görünüm ve tarih aralığıyla açılır.</div>`;
   b.appendChild(m);GSW_GAMES.forEach(gswStats)}
 /* farklı adresteki paneller (ör. Dead End Garage) şifreyi kendi sayfasında saklar; görünüm adres parametresiyle taşınır */
-function gswUrl(g){return g.ext?g.url+'?'+({tv:'tv',globe:'dunya'}[MODE]||'detay'):g.url}
-function gswKey(g){if(g.id===GSW_ME)return KEY;try{return localStorage.getItem(g.id+'panel.key')||''}catch(e){return ''}}
+function gswUrl(g){return g.ext?g.url+'?'+({tv:'tv',globe:'dunya'}[MODE]||'detay')+(KEY?'#pk='+encodeURIComponent(KEY):''):g.url}
+function gswKey(g){if(g.id===GSW_ME)return KEY;try{return localStorage.getItem(g.id+'panel.key')||KEY}catch(e){return KEY}}
 async function gswStats(g){if(!g.sb){const e=document.getElementById('gsx_'+g.id);if(e){e.className='';e.innerHTML='<i></i>Tüm oyunlar tek panelde'}return}const el=()=>document.getElementById('gsx_'+g.id);const k=gswKey(g);
   if(!k){const e=el();if(e){e.className='off';e.innerHTML=g.ext?'<i></i>kendi şifresiyle açılır':'<i></i>ilk geçişte şifre sorulur'}return}
   const H={apikey:g.pk,Authorization:'Bearer '+g.pk,'Content-Type':'application/json'};
