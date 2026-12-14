@@ -966,12 +966,12 @@ function gate(m){root.innerHTML=HEAD('Tazzomania')+`
   q('#admGo').onclick=go;q('#admK').onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>{const i=q('#admK');i&&i.focus()},50)}
 function bindClose(){qa('#adm [data-close]').forEach(b=>b.onclick=()=>{root.hidden=true})}
 
-const TABS=[['find','🔎','Oyuncu bul'],['gift','🎁','Hediye'],['msg','💬','Mesaj / Uyarı'],['bulk','🌍','Ülkeye toplu'],['tro','🏆','Kupa'],['ban','⛔','Banla'],['bans','📋','Banlılar'],['names','✏️','İsimler'],['log','🕘','Geçmiş']];
+const TABS=[['find','🔎','Oyuncu bul'],['gift','🎁','Hediye'],['msg','💬','Mesaj / Uyarı'],['bulk','🌍','Ülkeye toplu'],['tro','🏆','Kupa'],['ban','⛔','Banla'],['bans','📋','Banlılar'],['names','✏️','İsimler'],['bot','🤖','Bot zorluğu'],['log','🕘','Geçmiş']];
 function draw(){if(!AK)return gate();
   root.innerHTML=HEAD('Hediye · mesaj · uyarı · kupa · ban','<button class="go ghost sm" id="admOut">Çıkış</button>',`<div class="tabs">${TABS.map(([k,i,t])=>`<button data-t="${k}" aria-pressed="${TAB===k}"><i>${i}</i>${t}</button>`).join('')}</div>`)+`<div class="body" id="admB"></div>`;
   bindClose();q('#admOut').onclick=()=>{AK='';try{sessionStorage.removeItem('tzadm.key')}catch(e){}gate()};
   qa('#adm .tabs [data-t]').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;draw()});
-  (({find:vFind,gift:vGift,msg:vMsg,bulk:vBulk,tro:vTro,ban:vBan,bans:vBans,names:vNames,log:vLog})[TAB]||vFind)()}
+  (({find:vFind,gift:vGift,msg:vMsg,bulk:vBulk,tro:vTro,ban:vBan,bans:vBans,names:vNames,bot:vBot,log:vLog})[TAB]||vFind)()}
 const nickField=(id,all)=>`<label for="${id}">Oyuncu adı (nick)</label><input id="${id}" type="text" placeholder="ör. Ege" value="${esc(NICK)}" autocomplete="off">${all?`<div class="note"><label style="display:inline;font-weight:500"><input type="checkbox" id="${id}All"> Herkese gönder</label> · ${all}</div>`:''}`;
 const nickVal=id=>{const all=q('#'+id+'All');if(all&&all.checked)return '*';const v=(q('#'+id).value||'').trim();NICK=v;return v};
 
@@ -1072,6 +1072,21 @@ async function vBans(){const B=q('#admB');B.innerHTML='<div class="box"><h2>Banl
     r.innerHTML=`<table><tr><th>Oyuncu</th><th>Neden</th><th>Tarih</th><th></th></tr>${rows.map(b=>`<tr><td><b>${esc(b.name||'?')}</b>${b.cur_name&&b.cur_name!==b.name?`<div class="muted" style="font-size:11px">şimdiki adı: ${esc(b.cur_name)}</div>`:''}</td><td>${esc(b.reason||'')}</td><td class="muted">${tf(b.at)}</td><td><button class="go ghost sm" data-ub="${esc(b.user_id)}" data-un="${esc(b.name||'')}">Banı kaldır</button></td></tr>`).join('')}</table><div id="blM"></div>`;
     qa('#blR [data-ub]').forEach(b=>b.onclick=async()=>{if(!confirm((b.dataset.un||'Oyuncu')+' için ban kaldırılsın mı?'))return;b.disabled=true;
       try{const j=await call('adm_unban',{p_uid:b.dataset.ub});out(q('#blM'),true,j.msg);setTimeout(vBans,900)}catch(e){out(q('#blM'),false,e.message);b.disabled=false}})}catch(e){const r=q('#blR');if(r)out(r,false,e.message)}}
+
+/* ---------- bot zorluğu (v530) ---------- */
+const BRANGES=[['Acemi','0–149'],['Amatör','150–449'],['Profesyonel','450–899'],['Uzman','900–1.499'],['Efsane','1.500–2.499'],['Koleksiyoner','2.500+']];
+const BLV=[['auto','Otomatik'],['ve','Çok kolay'],['e','Kolay'],['m','Orta'],['h','Zor'],['vh','Çok zor']];
+async function vBot(){const B=q('#admB');B.innerHTML=`<div class="box"><h2>Bot zorluğu</h2><p class="sub">Oyuncunun kupa aralığına göre botların ne kadar iyi oynayacağını seç. Kaydettiğinde oyuncular oyunu bir sonraki açışta (en geç 10 dakika içinde) yeni ayarla oynar. Yeni oyuncuların ilk maçlarındaki kolaylık her zaman korunur. “Otomatik” bugünkü davranıştır.</p><div id="bcR"><p class="muted">Yükleniyor…</p></div></div>`;
+  try{const j=await call('adm_bot_cfg');const lv=Array.isArray(j.levels)?j.levels:['auto','auto','auto','auto','auto','auto'];const st={};(j.stats||[]).forEach(x=>st[x.k]=x);
+    const pct=(w,n)=>n?Math.round(100*w/n)+'%':'–';
+    const col=(w,n,lo,hi)=>!n||n<10?'':(100*w/n<lo?' style="color:#ff8b74;font-weight:700"':100*w/n>hi?' style="color:#f5c542;font-weight:700"':' style="color:#5fe3a8;font-weight:700"');
+    const r=q('#bcR');if(!r)return;
+    r.innerHTML=`<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table style="min-width:560px"><tr><th>Rütbe</th><th>Kupa</th><th>Zorluk</th><th>1v1 kazanma<br><span class="muted" style="font-weight:400">son 7 gün</span></th><th>4 kişilik masa<br><span class="muted" style="font-weight:400">son 7 gün</span></th></tr>${BRANGES.map(([n,c],i)=>{const x=st[i]||{};return `<tr><td><b>${n}</b></td><td class="muted">${c}</td><td><select data-bi="${i}" style="background:#0b1230;color:#fff;border:1.5px solid rgba(255,255,255,.25);border-radius:10px;padding:7px 10px;font:inherit;font-weight:700;min-width:150px">${BLV.map(([v,t])=>`<option value="${v}"${lv[i]===v?' selected':''}>${t}</option>`).join('')}</select></td><td${col(x.w1,x.n1,45,70)}>${pct(x.w1,x.n1)} <span class="muted" style="font-weight:400">(${x.n1||0} maç)</span></td><td${col(x.w4,x.n4,20,40)}>${pct(x.w4,x.n4)} <span class="muted" style="font-weight:400">(${x.n4||0} maç)</span></td></tr>`}).join('')}</table></div>
+      <div class="note">Renkler (en az 10 maç varsa): <span style="color:#5fe3a8">yeşil</span> dengeli (1v1 %45–70, masa %20–40), <span style="color:#ff8b74">kırmızı</span> oyuncular çok kaybediyor → kolaylaştır, <span style="color:#f5c542">sarı</span> çok kolay kazanıyor → zorlaştır.${j.at?' · Son değişiklik: '+tf(j.at):''}</div>
+      <button class="go" id="bcGo">💾 Kaydet</button><div id="bcM"></div>`;
+    q('#bcGo').onclick=async()=>{const v=qa('#bcR [data-bi]').map(e=>e.value);if(!confirm('Bot zorluk ayarları kaydedilsin mi?\n'+BRANGES.map(([n],i)=>n+': '+(BLV.find(x=>x[0]===v[i])||[])[1]).join('\n')))return;
+      q('#bcGo').disabled=true;try{const j2=await call('adm_bot_cfg_set',{p_levels:v});out(q('#bcM'),true,j2.msg||'Kaydedildi')}catch(e){out(q('#bcM'),false,/adm_bot_cfg|admin fonksiyon/.test(e.message)?'Bu sekme için Supabase\'de tazzomania_bot_zorluk.sql çalıştırılmalı.':e.message)}q('#bcGo').disabled=false}
+  }catch(e){const r=q('#bcR');if(r)out(r,false,/adm_bot_cfg|admin fonksiyon/.test(e.message)?'Bu sekme için Supabase\'de tazzomania_bot_zorluk.sql çalıştırılmalı.':e.message)}}
 
 /* ---------- ülkeye toplu mesaj / hediye ---------- */
 let BCC=null,BK='msg',BCH=null,BCL=null,BALL=0;
