@@ -982,12 +982,12 @@ function gate(m){root.innerHTML=HEAD('Tazzomania')+`
   q('#admGo').onclick=go;q('#admK').onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>{const i=q('#admK');i&&i.focus()},50)}
 function bindClose(){qa('#adm [data-close]').forEach(b=>b.onclick=()=>{root.hidden=true})}
 
-const TABS=[['find','🔎','Oyuncu bul'],['gift','🎁','Hediye'],['msg','💬','Mesaj / Uyarı'],['bulk','🌍','Ülkeye toplu'],['tro','🏆','Kupa'],['ban','⛔','Banla'],['bans','📋','Banlılar'],['names','✏️','İsimler'],['bot','🤖','Bot zorluğu'],['log','🕘','Geçmiş']];
+const TABS=[['find','🔎','Oyuncu bul'],['gift','🎁','Hediye'],['msg','💬','Mesaj / Uyarı'],['bulk','🌍','Ülkeye toplu'],['tro','🏆','Kupa'],['ban','⛔','Banla'],['bans','📋','Banlılar'],['names','✏️','İsimler'],['bot','🤖','Bot zorluğu'],['en','⚡','Enerji'],['log','🕘','Geçmiş']];
 function draw(){if(!AK)return gate();
   root.innerHTML=HEAD('Hediye · mesaj · uyarı · kupa · ban','<button class="go ghost sm" id="admOut">Çıkış</button>',`<div class="tabs">${TABS.map(([k,i,t])=>`<button data-t="${k}" aria-pressed="${TAB===k}"><i>${i}</i>${t}</button>`).join('')}</div>`)+`<div class="body" id="admB"></div>`;
   bindClose();q('#admOut').onclick=()=>{AK='';try{sessionStorage.removeItem('tzadm.key')}catch(e){}gate()};
   qa('#adm .tabs [data-t]').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;draw()});
-  (({find:vFind,gift:vGift,msg:vMsg,bulk:vBulk,tro:vTro,ban:vBan,bans:vBans,names:vNames,bot:vBot,log:vLog})[TAB]||vFind)()}
+  (({find:vFind,gift:vGift,msg:vMsg,bulk:vBulk,tro:vTro,ban:vBan,bans:vBans,names:vNames,bot:vBot,en:vEn,log:vLog})[TAB]||vFind)()}
 const nickField=(id,all)=>`<label for="${id}">Oyuncu adı (nick)</label><input id="${id}" type="text" placeholder="ör. Ege" value="${esc(NICK)}" autocomplete="off">${all?`<div class="note"><label style="display:inline;font-weight:500"><input type="checkbox" id="${id}All"> Herkese gönder</label> · ${all}</div>`:''}`;
 const nickVal=id=>{const all=q('#'+id+'All');if(all&&all.checked)return '*';const v=(q('#'+id).value||'').trim();NICK=v;return v};
 
@@ -1092,6 +1092,20 @@ async function vBans(){const B=q('#admB');B.innerHTML='<div class="box"><h2>Banl
 /* ---------- bot zorluğu (v530) ---------- */
 const BRANGES=[['Acemi','0–149'],['Amatör','150–449'],['Profesyonel','450–899'],['Uzman','900–1.499'],['Efsane','1.500–2.499'],['Koleksiyoner','2.500+']];
 const BLV=[['auto','Otomatik'],['ve','Çok kolay'],['e','Kolay'],['m','Orta'],['h','Zor'],['vh','Çok zor']];
+const ENF=[['Depo','max','Depo büyüklüğü (enerji)','Kendiliğinden dolan enerjinin üst sınırı. Satın alınan/ödül enerjisi bunun dışında, sınırsız birikir.'],['Depo','regen','Dolum süresi (dakika)','Depodaki 1 enerji kaç dakikada dolar.'],['Depo','win','Galibiyet öne çekme (dakika)','Her galibiyet sonraki enerjiyi kaç dakika erken getirir. 0 = kapalı.'],
+['Ödüller','first','Günün ilk galibiyeti (enerji)','Günde 1 kez, ilk galibiyette verilir. Arkadaş maçı ve eğitim sayılmaz. 0 = kapalı.'],['Ödüller','morn','Sabah bonusu (enerji)','Aşağıdaki saatler arasında oyun açılınca günde 1 kez. 0 = kapalı.'],['Ödüller','mFrom','Sabah bonusu başlangıç saati','0–24 (telefonun saati).'],['Ödüller','mTo','Sabah bonusu bitiş saati','0–24.'],
+['Taso Saati','hFrom','Taso Saati başlangıç','Bu saatler arasında maçlar enerji harcamaz. Başlangıç = bitiş yaparsan kapanır.'],['Taso Saati','hTo','Taso Saati bitiş','0–24.'],
+['Geri dönüş & koruma','ret','Geri dönüş hediyesi (enerji)','Uzun aradan sonra dönen oyuncuya. 0 = kapalı.'],['Geri dönüş & koruma','retDays','Geri dönüş için ara (gün)','Bu kadar gün ve üstü girmeyen oyuncu hediye alır.'],['Geri dönüş & koruma','refDays','Yeni oyuncu koruması (gün)','Oyuna başladıktan sonraki ilk bu kadar gün, kaybedilen maçın enerjisi iade edilir. 0 = kapalı.']];
+async function vEn(){const B=q('#admB');B.innerHTML=`<div class="box"><h2>Enerji ayarları</h2><p class="sub">Buradan yeni sürüm çıkarmadan enerji kurallarını değiştirebilirsin. Kaydettiğinde oyuncular en geç 10 dakika içinde yeni ayarla oynar. Oyundaki açıklama yazıları sayıları otomatik gösterir. (1.0.11 ve sonrası)</p><div id="enR"><p class="muted">Yükleniyor…</p></div></div>`;
+  const ERR=e=>/adm_energy_cfg|admin fonksiyon/.test(e.message)?'Bu sekme için Supabase\'de tazzomania_enerji_ayarlari.sql çalıştırılmalı.':e.message==='range'?'Bir değer izin verilen aralığın dışında (saatler 0–24, depo 1–50, dolum en az 1 dk).':e.message;
+  try{const j=await call('adm_energy_cfg');const c=j.cfg||{};const st=j.stats||{};const r=q('#enR');if(!r)return;let g='';
+    r.innerHTML=ENF.map(([grp,k,lab,hint])=>{const h=grp!==g?`<h3 style="margin:18px 0 6px;font-size:15px;color:#f5c542">${grp}</h3>`:'';g=grp;return h+`<div class="enRow" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0"><span style="flex:1 1 220px"><b>${lab}</b><br><span class="muted" style="font-size:12.5px">${hint}</span></span><input type="number" min="0" step="1" data-ek="${k}" value="${c[k]??''}" style="width:96px!important;flex:0 0 96px;background:#0b1230;color:#fff;border:1.5px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 10px;font:inherit;font-weight:700"></div>`}).join('')+
+      `<div class="note">Son 7 gün: ilk galibiyet ödülü <b>${st.en_first_win||0}</b> · sabah bonusu <b>${st.en_morning||0}</b> · geri dönüş <b>${st.en_return||0}</b> · yeni oyuncu iadesi <b>${st.en_refund||0}</b>${j.at?' · Son değişiklik: '+tf(j.at):''}</div><button class="go" id="enGo">💾 Kaydet</button><div id="enM"></div>`;
+    q('#enGo').onclick=async()=>{const v={};let bad='';qa('#enR [data-ek]').forEach(e=>{const n=Number(e.value);if(e.value===''||!isFinite(n)||n<0)bad=e.dataset.ek;else v[e.dataset.ek]=n});
+      if(bad){out(q('#enM'),false,'Geçersiz değer: '+(ENF.find(x=>x[1]===bad)||[])[2]);return}
+      if(!confirm('Enerji ayarları kaydedilsin mi?\n'+ENF.map(x=>x[2]+': '+v[x[1]]).join('\n')))return;
+      q('#enGo').disabled=true;try{const j2=await call('adm_energy_cfg_set',{p_cfg:v});out(q('#enM'),!!j2.ok||j2.ok===undefined,j2.msg||'Kaydedildi')}catch(e){out(q('#enM'),false,ERR(e))}q('#enGo').disabled=false}
+  }catch(e){const r=q('#enR');if(r)out(r,false,ERR(e))}}
 async function vBot(){const B=q('#admB');B.innerHTML=`<div class="box"><h2>Bot zorluğu</h2><p class="sub">Oyuncunun kupa aralığına göre botların ne kadar iyi oynayacağını seç. Kaydettiğinde oyuncular oyunu bir sonraki açışta (en geç 10 dakika içinde) yeni ayarla oynar. Yeni oyuncuların ilk maçlarındaki kolaylık her zaman korunur. “Otomatik” bugünkü davranıştır.</p><div id="bcR"><p class="muted">Yükleniyor…</p></div></div>`;
   try{const j=await call('adm_bot_cfg');const lv=Array.isArray(j.levels)?j.levels:['auto','auto','auto','auto','auto','auto'];const st={};(j.stats||[]).forEach(x=>st[x.k]=x);
     const pct=(w,n)=>n?Math.round(100*w/n)+'%':'–';
