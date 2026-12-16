@@ -332,7 +332,23 @@ async function load(){if(!KEY)return gate();if(MODE==='globe')return loadGlobe()
     let r=await fetch(SB_URL+'/rest/v1/rpc/analytics_range',{method:'POST',headers:H,body:JSON.stringify({p_key:KEY,p_from:f,p_to:t})});let j=await r.json();
     NO_RANGE=false;if(!r.ok&&(r.status===404||/PGRST202|analytics_range/.test(JSON.stringify(j)))&&!/bad_key/.test(JSON.stringify(j))){NO_RANGE=true;/* v14 SQL henüz çalıştırılmadı: eski rapor */
       const nd=Math.max(7,Math.min(90,Math.round((new Date(t)-new Date(f))/864e5)+1));r=await fetch(SB_URL+'/rest/v1/rpc/analytics_report',{method:'POST',headers:H,body:JSON.stringify({p_key:KEY,p_days:nd})});j=await r.json()}if(!r.ok){if(/bad_key/.test(JSON.stringify(j))){try{localStorage.removeItem('tzpanel.key')}catch(e){}KEY='';return gate('Şifre yanlış.')}throw new Error(j.message||r.status)}
-    render(j)}catch(e){$('#app').innerHTML=`<div class="card gate"><h2>Bağlanılamadı</h2><p class="err">${String(e.message||e)}</p><button class="btn" onclick="load()">Tekrar dene</button></div>`}}
+    render(j);panelOk()}catch(e){panelErr(e,load,!!$('main'))}}
+
+/* ================= bağlantı hataları =================
+   Sunucu yoğunken (zaman aşımı) panel artık kapanmaz: ekranda veri varsa olduğu gibi kalır, üstte küçük bir uyarı çıkar;
+   veri yoksa uyarı kartı gösterilir. Her iki durumda da kendiliğinden yeniden denenir (10, 20, 30… en çok 60 sn arayla). */
+let PERR_T=null,PERR_N=0;
+function perrMsg(e){const m=String((e&&e.message)||e||'');return /statement timeout|canceling statement|timed out|Failed to fetch|NetworkError|Load failed|50[234]/i.test(m)?'Sunucu şu an yoğun, veriler geç geliyor.':m}
+function panelOk(){PERR_N=0;clearTimeout(PERR_T);const b=document.getElementById('perr');if(b)b.remove()}
+function panelErr(e,retry,keep){clearTimeout(PERR_T);PERR_N++;let w=Math.min(60,10*PERR_N);const msg=perrMsg(e);
+  if(keep){let b=document.getElementById('perr');if(!b){b=document.createElement('div');b.id='perr';b.style.cssText='position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:99999;max-width:92vw;padding:8px 14px;border-radius:10px;background:rgba(120,30,30,.92);border:1px solid rgba(255,140,140,.6);color:#ffe3e3;font:600 14px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5)';document.body.appendChild(b)}
+    b.textContent='⚠️ '+msg+' Ekrandaki veriler son başarılı güncellemeden. '+w+' sn sonra tekrar denenecek.'}
+  else{$('#app').innerHTML=`<div class="card gate"><h2>Bağlanılamadı</h2><p class="err">${ESCP(msg)}</p><p class="muted" id="perrc">${w} sn sonra kendiliğinden tekrar denenecek.</p><button class="btn" id="perrb">Şimdi dene</button></div>`;
+    $('#perrb').onclick=()=>{clearTimeout(PERR_T);retry()};
+    const tk=setInterval(()=>{w--;const c=document.getElementById('perrc');if(!c||w<=0)return clearInterval(tk);c.textContent=w+' sn sonra kendiliğinden tekrar denenecek.'},1000)}
+  PERR_T=setTimeout(()=>{if(!document.hidden)retry();else PERR_N--},Math.min(60,10*PERR_N)*1000)}
+const ESCP=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
 
 /* ---------- grafikler ---------- */
 const tip=$('#tip');function showTip(e,html){tip.innerHTML=html;tip.style.opacity=1;const x=Math.min(e.clientX+12,innerWidth-tip.offsetWidth-8);tip.style.left=x+'px';tip.style.top=(e.clientY-tip.offsetHeight-10)+'px'}
@@ -612,9 +628,9 @@ let LL_BUSY=false;
 async function loadLive(){if(!KEY)return gate();if(MODE!=='tv'||LL_BUSY)return;LL_BUSY=true;
   try{let j;try{j=await rpc('analytics_live',{p_key:KEY});LIVE_FALLBACK=false}catch(e){if(badKey(e)||!missing(e))throw e;LIVE_FALLBACK=true;j=fromRange(await rpc('analytics_range',{p_key:KEY,p_from:null,p_to:null}))}
     try{const o=await rpc('analytics_opens',{p_key:KEY});j.opens=o.opens;j.opens_y_now=o.opens_y_now;j.openers=o.openers}catch(e){if(badKey(e))throw e;j.opens=undefined}
-    LAST_OK=Date.now();renderLive(j);loadRev()}
+    LAST_OK=Date.now();renderLive(j);panelOk();loadRev()}
   catch(e){if(badKey(e)){try{localStorage.removeItem('tzpanel.key')}catch(_){}KEY='';return gate('Şifre yanlış.')}
-    if(!TVB){$('#app').innerHTML=`<div class="card gate"><h2>Bağlanılamadı</h2><p class="err">${String(e.message||e)}</p><button class="btn" onclick="loadLive()">Tekrar dene</button></div>`}stamp()}finally{LL_BUSY=false}}
+    panelErr(e,loadLive,!!TVB);stamp()}finally{LL_BUSY=false}}
 /* 1.1.0: uygulama içi satın alma geliri (v35). Tutarlar USD, Apple kesintisi öncesi. */
 /* v22b: rapor ekranında platform dağılımı (v37 SQL) */
 async function loadPlatR(){const el=$('#rgplat');if(!el)return;try{const {f,t}=rgDates();const P=await rpc('analytics_platforms',{p_key:KEY,p_from:f,p_to:t});
