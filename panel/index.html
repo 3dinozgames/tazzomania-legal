@@ -381,7 +381,7 @@ function render(j){const t=j.totals||{},daily=j.daily||[],days=daily.map(d=>d.da
   const K={inst:t.installs_period!=null?t.installs_period:sum('installs'),act:t.active_period!=null?t.active_period:null,avgDau:Math.round(sum('dau')/ND),
     mat:t.matches_period!=null?t.matches_period:sum('matches'),ses:t.sessions_period!=null?t.sessions_period:sum('sessions'),ply:t.players_period||0,sig:t.signed_period!=null?t.signed_period:null};
   const NEED16=!NO_RANGE&&t.active_period==null;
-  const coh=(j.cohorts||[]).slice().sort((a,b)=>String(a.day).localeCompare(String(b.day)));/* retention: eskiden yeniye, en yeni en altta */const avg=k=>{let a=0,b=0;coh.forEach(c=>{if(c[k]!=null){a+=c[k];b+=c.size}});return b?pct(a,b):null};
+  const coh=(j.cohorts||[]).slice().sort((a,b)=>String(b.day).localeCompare(String(a.day)));/* retention: en yeni gün en üstte */const avg=k=>{let a=0,b=0;coh.forEach(c=>{if(c[k]!=null){a+=c[k];b+=c.size}});return b?pct(a,b):null};
   const cell=(v,s)=>{if(v==null)return '<td class="muted">·</td>';const p=pct(v,s);return `<td style="background:rgba(${css('--heat')},${(0.08+0.8*Math.min(1,p/60)).toFixed(2)})" class="h" title="${fmt(v)} / ${fmt(s)}">${p}%</td>`};
   $('#app').innerHTML=`<header class="dhdr"><div class="tvh">${GSW()}<h1>Panel</h1><span class="st dst">${PL} (${fmt(j.days)} gün) · ${new Date().toLocaleString('tr-TR',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})} itibarıyla</span><span class="clock" id="tvclk">${new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}</span>${modeSeg()}<button class="btn" id="tvfs" title="Tam ekran">⛶ Tam ekran</button></div>
     <div class="ctl"><div class="seg" role="group" aria-label="Hazır dönem">${[1,3,7,14,30,60,90].map(d=>`<button data-d="${d}" aria-pressed="${RG.d===d}">${d} gün</button>`).join('')}</div>
@@ -798,7 +798,7 @@ async function liveStrip(){const el=$('#lstrip');if(!el||!KEY)return;try{const j
 setInterval(()=>{if(KEY&&MODE!=='tv'&&!document.hidden)liveStrip()},30000);
 
 /* Detaylı mod: yeni kartlar */
-function extraHTML(j){const t=j.totals||{},daily=j.daily||[],coh=(j.cohorts||[]).slice().sort((a,b)=>String(a.day).localeCompare(String(b.day))),fun=j.funnel||[];
+function extraHTML(j){const t=j.totals||{},daily=j.daily||[],coh=(j.cohorts||[]).slice().sort((a,b)=>String(b.day).localeCompare(String(a.day))),fun=j.funnel||[];
   const avgC=k=>{let a=0,b=0;coh.forEach(c=>{if(c[k]!=null){a+=c[k];b+=c.size}});return b?pct(a,b):null};
   const l7=daily.slice(-8,-1),dauAvg=l7.length?l7.reduce((a,d)=>a+(+d.dau||0),0)/l7.length:0,stick=t.mau?Math.round(1000*dauAvg/t.mau)/10:null;
   const s=j.sess||{},play=s.pd?Math.round(s.sec/s.pd/60):null;
