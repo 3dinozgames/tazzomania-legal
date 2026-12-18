@@ -1,6 +1,6 @@
 {
-  "android": "1.0.10",
-  "min_android": "1.0.10",
+  "android": "1.0.11",
+  "min_android": "1.0.11",
   "notes_android": "",
-  "min_ios": "1.0.10"
+  "min_ios": "1.0.11"
 }
