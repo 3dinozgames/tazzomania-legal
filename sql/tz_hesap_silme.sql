@@ -1,4 +1,4 @@
--- ÖNERİ (henüz ÇALIŞTIRILMADI): hesap silinince analitik ve sıralama kayıtları da silinsin; 90 günü geçen şikâyetler temizlensin
+-- Hesap silme: analitik ve sıralama kayıtları da silinir; 90 günü geçen şikâyetler temizlenir (22 Aralık 2026, Supabase'de çalıştırıldı)
 create or replace function public.delete_my_account() returns void language plpgsql security definer set search_path to '' as $function$
 declare u uuid := auth.uid();
 begin
