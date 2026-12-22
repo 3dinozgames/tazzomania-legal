@@ -7,6 +7,11 @@ begin
   delete from public.an_events where uid = u;
   delete from public.an_devices where uid = u;
   delete from public.pr_scores where uid = u;
+  delete from public.gifts where user_id = u;
+  delete from public.bans where user_id = u;
+  delete from public.admin_msgs where user_id = u;
+  delete from public.name_locks where user_id = u;
+  delete from public.name_renames where user_id = u;
   delete from public.reports where created_at < now() - interval '90 days';
   delete from public.players where id = u;
   delete from auth.users where id = u;
